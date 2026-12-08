@@ -136,10 +136,13 @@ git checkout -b <branch-name>
 以下を全て通過させること。各コマンドは `tee` でファイルに保存し、出力を保持したまま分析すること（同じ目的で再実行しない）:
 
 ```bash
+{ bun run format && bun run format:check; } 2>&1 | tee /tmp/format-result.txt  # 整形と確認（format スクリプトがある場合）
 bun run test 2>&1 | tee /tmp/test-result.txt       # テスト実行
 bun run lint 2>&1 | tee /tmp/lint-result.txt        # ESLint（0 warnings）
 bun run type-check 2>&1 | tee /tmp/typecheck-result.txt  # TypeScript型チェック
 ```
+
+`format` スクリプトがあるプロジェクトでは、最初に整形してから、残りのチェックを実行する。`format:check` が失敗した場合は、もう一度整形する（1回の整形で結果が落ち着かないことがある）。整形で変わったファイルは、コミットに含める。
 
 ## 9. UI動作確認（画面変更がある場合）
 
@@ -302,6 +305,7 @@ await browser.close();
 - [x] bun run test が全てパスすること
 - [x] bun run lint が 0 warnings で通過すること
 - [x] bun run type-check が通過すること
+- [x] bun run format:check が通過すること（format:check スクリプトがある場合）
 - [ ] （Previewや手動操作で確認できる動作確認項目 — 末尾は「〜すること」の体言止めで統一）
 
 ## Follow-up
@@ -325,7 +329,7 @@ Closes #NNN
   - URL直打ちはコマンドベースの表現になるため使わない。ユーザー操作（ナビゲーションクリック、リンク遷移など）に言い換えること
   - 画面遷移を伴う機能は、起点画面 → 操作 → 遷移先での確認 の流れを軸に項目を並べること
   - ステップ9でUI動作確認をした場合、そこで実際に操作・確認した内容をそのままTest plan項目に反映する（確認していないことを書かない。確認したことは漏らさず書く）
-- ステップ8で実施済みの bun run test / lint / type-check は `[x]` でチェック済みにすること
+- ステップ8で実施済みの bun run test / lint / type-check / format:check は `[x]` でチェック済みにすること
 - `Closes` は Issue ごとに1行ずつ記載すること（複数Issueをまとめて1行に書かない）
 - PR作成後、`gh pr view $PR_NUMBER --json body --jq '.body'` で本文を取得し、各 `Closes #NNN` の記載があることを**必ず確認する**
   - 記載がなければ `gh pr edit $PR_NUMBER --body-file` で追記すること

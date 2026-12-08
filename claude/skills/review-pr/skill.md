@@ -178,6 +178,7 @@ Remove-Item ".claude\tmp\gh-body.md"
 その後、以下のコマンドで結果を記録しながらテストを実行する:
 
 ```bash
+{ bun run format && bun run format:check; } 2>&1 | tee /tmp/format-result.txt  # 整形と確認（format スクリプトがある場合）
 bun run lint 2>&1 | tee /tmp/lint-result.txt
 bun run type-check 2>&1 | tee /tmp/typecheck-result.txt
 bun run test 2>&1 | tee /tmp/test-result.txt
